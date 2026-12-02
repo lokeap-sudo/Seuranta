@@ -1,0 +1,71 @@
+AJO-OPETUKSEN HAVAINTOPÄIVÄKIRJA – KÄYTTÖÖNOTTO
+================================================
+
+Kansiossa on valmis PWA-sovellus. Kun kansio on verkossa, opiskelijat avaavat linkin puhelimella ja asentavat sovelluksen aloitusnäytölle.
+
+
+1. JULKAISE GITHUB PAGESIIN (noin 10 minuuttia, ilmainen)
+
+   a) Kirjaudu github.com-palveluun ja valitse + > New repository.
+      - Repository name: havainnot (nimi tulee osaksi osoitetta)
+      - Valitse Public. Julkisuus koskee vain sovelluksen koodia, ei
+        opiskelijoiden merkintöjä.
+      - Paina Create repository.
+
+   b) Pura tämä zip-tiedosto. Paina repositoriossa
+      Add file > Upload files ja vedä selaimeen KAIKKI puretut tiedostot.
+      index.html-tiedoston on oltava repositorion juuressa, ei alikansiossa.
+      Paina Commit changes.
+
+   c) Valitse Settings > Pages:
+      - Source: Deploy from a branch
+      - Branch: main, kansio / (root) > Save
+
+   d) Odota 1-2 minuuttia ja päivitä sivu. Osoite näkyy sivun yläreunassa,
+      esim. https://kayttajanimi.github.io/havainnot/
+
+   Sovellus vaatii HTTPS-osoitteen. GitHub Pages antaa sen automaattisesti.
+
+
+2. OHJE OPISKELIJOILLE
+
+   Android (Chrome):
+   Avaa linkki > kolme pistettä > "Asenna sovellus" tai "Lisää aloitusnäyttöön".
+
+   iPhone (Safari):
+   Avaa linkki Safarissa > Jaa-painike > "Lisää Koti-valikkoon".
+
+   Asennuksen jälkeen sovellus toimii myös ilman verkkoyhteyttä.
+
+
+3. TÄRKEÄÄ TIETÄÄ
+
+   - Merkinnät tallentuvat VAIN opiskelijan omaan puhelimeen. Sovellus ei lähetä
+     tietoja minnekään, joten palvelinta tai rekisteriselostetta ei tarvita.
+   - Jos opiskelija tyhjentää selaimen tiedot tai vaihtaa puhelinta, merkinnät
+     katoavat. Ohjeista opiskelijoita ottamaan varmuuskopio
+     (Tiedot > Lataa varmuuskopio) esimerkiksi viikoittain.
+   - Palautus opettajalle: Tiedot > Tallenna PDF tai Lataa CSV. PDF on paras
+     arviointiin, CSV yhteenvetoihin Excelissä.
+   - Jokaisen merkinnän lopussa opiskelija vahvistaa, että tunnin tapahtumista
+     on keskusteltu seuratun opettajan kanssa. Vahvistus tallentuu päivämäärän
+     kanssa ja näkyy PDF- ja CSV-tiedostoissa.
+   - Ohjeista opiskelijoita, ettei oppilaiden nimiä tai tunnistetietoja kirjata.
+   - Ensimmäisellä käyttökerralla sovellus näyttää aloitussivun, jossa kerrotaan
+     tallennuksesta, laitteen vaihtamisesta ja käytöstä. Ohjeen saa myöhemmin
+     auki kohdasta Tiedot > Aloitusohje ja tietoturva.
+   - Tallennuksen jälkeen opiskelija tarkistaa merkinnän ja kuittaa sen OK-
+     painikkeella. Jos merkintää muokataan, kuittaus pitää tehdä uudelleen.
+
+
+4. MUOKKAAMINEN
+
+   Valintalistat ovat index.html-tiedostossa riveillä, jotka alkavat
+   "const TYPES", "const CLASSES", "const LEVELS" ja "const FOCUS". Voit muokata niitä
+   tavallisella tekstieditorilla.
+
+   Päivitys GitHubissa: Add file > Upload files, vedä muuttuneet tiedostot
+   (samannimiset korvautuvat) ja paina Commit changes.
+
+   Nosta samalla sw.js-tiedoston versionumeroa (nyt havainnot-v3 -> havainnot-v4). Silloin opiskelijoiden puhelimet hakevat
+   uuden version. Merkinnät säilyvät päivityksessä.

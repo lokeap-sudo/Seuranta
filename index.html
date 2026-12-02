@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b4ea2">
+<meta name="description" content="Liikenneopettajaopiskelijan havaintopäiväkirja ajo-opetuksen seurantaan työssäoppimisjaksolla.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Havainnot">
+<style>:root{padding-top:env(safe-area-inset-top,0px)}</style>
+<title>Ajo-opetuksen havaintopäiväkirja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: one mobile column (max 40rem), sticky header with a dashed road-marking rule, fixed bottom tab bar */
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --surface-2:#f6f8fa; --ink:#14202c; --muted:#566576; --line:#d6dde5;
+  --accent:#0b4ea2; --accent-ink:#ffffff; --accent-soft:#e3edf9;
+  --mark:#e8ad00; --mark-soft:#fff3cc; --mark-ink:#5a4300;
+  --ok:#1d7347; --ok-soft:#e1f2e8; --danger:#b42318; --danger-soft:#fde8e6;
+  --font-display:"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif;
+  --font-body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d131a; --surface:#151e28; --surface-2:#1b2632; --ink:#e6ecf2; --muted:#9aa9b9; --line:#2a3643;
+  --accent:#6aa5f2; --accent-ink:#0a1420; --accent-soft:#1a2c44;
+  --mark:#f3c43a; --mark-soft:#3a3115; --mark-ink:#f6d97a;
+  --ok:#5cc28a; --ok-soft:#173327; --danger:#f0806f; --danger-soft:#3a1d1a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d131a; --surface:#151e28; --surface-2:#1b2632; --ink:#e6ecf2; --muted:#9aa9b9; --line:#2a3643;
+  --accent:#6aa5f2; --accent-ink:#0a1420; --accent-soft:#1a2c44;
+  --mark:#f3c43a; --mark-soft:#3a3115; --mark-ink:#f6d97a;
+  --ok:#5cc28a; --ok-soft:#173327; --danger:#f0806f; --danger-soft:#3a1d1a; color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--font-display);line-height:1.15;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--accent);color:var(--accent-ink)}
+.top-in{max-width:40rem;margin:0 auto;padding:12px 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top h1{font-size:1.3rem;letter-spacing:.01em}
+.top small{display:block;font-family:var(--font-body);font-size:.8rem;opacity:.85;font-weight:500;letter-spacing:.02em}
+.road{height:5px;background:repeating-linear-gradient(90deg,var(--mark) 0 26px,transparent 26px 44px)}
+.wrap{max-width:40rem;margin:0 auto;padding-inline:16px;padding-block:16px 110px;display:flex;flex-direction:column;gap:16px}
+
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav-in{max-width:40rem;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+.nav button{background:none;border:0;padding:8px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.78rem;font-weight:600;color:var(--muted);cursor:pointer}
+.nav button svg{width:24px;height:24px}
+.nav button[aria-current="page"]{color:var(--accent)}
+.nav .add span.dot{background:var(--accent);color:var(--accent-ink);border-radius:999px;width:40px;height:28px;display:grid;place-items:center}
+.nav .add span.dot svg{width:20px;height:20px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.sec-h h2{font-size:1.25rem}
+.eyebrow{font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;min-width:0}
+.stat b{display:block;font-family:var(--font-display);font-size:1.6rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:.8rem;color:var(--muted)}
+.meter{height:8px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent)}
+
+.banner{background:var(--mark-soft);color:var(--ink);border:1px solid var(--mark);border-radius:var(--r);padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.banner p{margin:0;flex:1 1 14rem;font-size:.92rem}
+
+.list{display:flex;flex-direction:column;gap:10px}
+.entry{display:grid;grid-template-columns:3.4rem 1fr;gap:12px;align-items:start;text-align:left;width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;cursor:pointer}
+.entry:hover{border-color:var(--accent)}
+.date{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;text-align:center;padding:4px 0;font-variant-numeric:tabular-nums}
+.date b{display:block;font-family:var(--font-display);font-size:1.35rem;line-height:1.1}
+.date span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.entry h3{font-size:1.08rem;font-family:var(--font-body);font-weight:600;margin-bottom:4px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.82rem;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:2px 9px;font-size:.78rem;font-weight:600;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.pill.warn{background:var(--danger-soft);border-color:transparent;color:var(--danger)}
+.pill.ex{background:var(--mark-soft);border-color:var(--mark);color:var(--mark-ink)}
+.ladder{display:inline-flex;gap:2px;vertical-align:middle}
+.ladder i{width:7px;height:7px;border-radius:2px;background:var(--line)}
+.ladder i.on{background:var(--accent)}
+
+.empty{text-align:center;padding:28px 16px}
+.empty p{max-width:28rem;margin:8px auto 16px}
+
+form{display:flex;flex-direction:column;gap:16px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+legend{font-family:var(--font-display);font-size:1.15rem;font-weight:700;padding:0;margin-bottom:4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1.25fr 1fr .75fr;gap:10px}
+.time{display:flex;align-items:center;gap:4px}
+.time select{padding:10px 6px;text-align:center}
+.time b{font-weight:600}
+input.bad{border-color:var(--danger);outline-color:var(--danger)}
+.btns .push{margin-left:auto}
+.welcome{display:flex;flex-direction:column;gap:16px}
+.welcome h2{font-size:1.7rem}
+.welcome .lead{font-size:1.05rem;margin:0}
+.notice{background:var(--accent-soft);border:1px solid var(--accent);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.notice h3{font-size:1.15rem}
+.notice p{margin:0}
+.steps{margin:0;padding-left:1.4rem;display:flex;flex-direction:column;gap:8px}
+.steps li::marker{font-family:var(--font-display);font-weight:700;color:var(--accent)}
+.linkrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;font-weight:600;cursor:pointer}
+.linkrow:hover{border-color:var(--accent)}
+.linkrow span.muted{font-weight:400;font-size:.88rem;display:block}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+label,.lbl{font-size:.88rem;font-weight:600}
+.hint{font-size:.8rem;color:var(--muted);margin-top:-2px}
+input[type=text],input[type=date],input[type=time],input[type=number],select,textarea{width:100%;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 11px;font-size:16px}
+textarea{min-height:5.5rem;resize:vertical;line-height:1.45}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none;left:0;top:0}
+.chip span{display:inline-block;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:.88rem;font-weight:500;cursor:pointer}
+.chip input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip input:focus-visible + span{outline:3px solid var(--mark);outline-offset:2px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg .chip span{display:block;text-align:center;border-radius:8px;padding:8px 4px;font-size:.84rem;line-height:1.2}
+.check{display:flex;gap:10px;align-items:flex-start}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--accent)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);padding:10px 16px;font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn.danger.solid{background:var(--danger);color:var(--surface);}
+.btn.small{padding:6px 12px;font-size:.88rem}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns.end{justify-content:flex-end}
+
+.detail dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.92rem}
+.detail dt{color:var(--muted)}
+.detail dd{margin:0;min-width:0}
+.block{display:flex;flex-direction:column;gap:4px}
+.block h3{font-size:1.02rem;font-family:var(--font-body);font-weight:600}
+.block p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.sign{border:1px dashed var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--surface-2)}
+
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:.9rem}
+.bar .meter{grid-column:1/-1}
+.focus-grid{display:flex;flex-wrap:wrap;gap:6px}
+.focus-grid .pill{font-weight:500}
+.focus-grid .pill b{font-variant-numeric:tabular-nums}
+.focus-grid .pill.zero{border-style:dashed;color:var(--muted);background:transparent}
+.ladder-row{display:flex;gap:4px;align-items:flex-end;height:64px;overflow-x:auto;padding-bottom:2px}
+.ladder-row i{flex:0 0 14px;border-radius:3px 3px 0 0;background:var(--accent)}
+
+.toast{pointer-events:none;position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;font-size:.92rem;z-index:20;max-width:calc(100% - 32px)}
+.note{font-size:.85rem;color:var(--muted)}
+.out{width:100%;min-height:9rem;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem}
+#print{display:none}
+
+@media (max-width:420px){.row3{grid-template-columns:1fr 1fr}.row3 .field:first-child{grid-column:1/-1}.seg{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:no-preference){.entry,.btn,.chip span{transition:border-color .15s,background-color .15s}}
+
+@media print{
+  .top,.nav,.wrap,.toast{display:none!important}
+  body{background:#fff;color:#000;font-size:11pt}
+  #print{display:block;padding:0 4mm}
+  #print h1{font-size:18pt;margin-bottom:4pt}
+  #print h2{font-size:13pt;margin:14pt 0 4pt;border-bottom:1px solid #999;padding-bottom:2pt}
+  #print .pe{break-inside:avoid;margin-bottom:10pt}
+  #print .pe p{margin:2pt 0;white-space:pre-wrap}
+  #print table{border-collapse:collapse;width:100%;font-size:10pt}
+  #print td,#print th{border:1px solid #bbb;padding:3pt 5pt;text-align:left}
+}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <h1>Havaintopäiväkirja<small>Ajo-opetuksen seuranta työssäoppimisjaksolla</small></h1>
+  </div>
+  <div class="road" aria-hidden="true"></div>
+</header>
+
+<main class="wrap" id="main" aria-live="polite"></main>
+
+<nav class="nav" aria-label="Päävalikko">
+  <div class="nav-in">
+    <button type="button" data-view="list" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Merkinnät</button>
+    <button type="button" data-view="form" class="add">
+      <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>Uusi</button>
+    <button type="button" data-view="summary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Yhteenveto</button>
+    <button type="button" data-view="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Tiedot</button>
+  </div>
+</nav>
+
+<div id="print" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Sisältö ---------- */
+const TYPES=["Ajotunti","Teoriatunti","Simulaattoriopetus","Ajonhallinta / liukkaan kelin harjoittelu","Pimeäajo","Kuljettajantutkinnon seuranta","Muu opetustilanne"];
+const CLASSES=["AM120","AM121","A1","A2","A","B","BE","C1","C","CE","D","Muu"];
+const LEVELS=[{v:1,l:"Seurasin"},{v:2,l:"Avustin"},{v:3,l:"Opetin osan"},{v:4,l:"Opetin itse"}];
+const FOCUS=["Tavoitteet ja tunnin rakenne","Ohjeiden anto","Palautteen anto","Vuorovaikutus ja motivointi","Ennakointi ja turvallisuus","Reitin ja harjoitusympäristön valinta","Itsearvioinnin tukeminen","Opetusmenetelmät","Riskien tunnistaminen","Ajankäyttö"];
+const KEY="havaintopaivakirja.v1";
+const EMBEDDED=(function(){try{return window.self!==window.top}catch(e){return true}})();
+
+/* ---------- Tallennus ---------- */
+let storageOk=true;
+function load(){
+  try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.entries))return d}}
+  catch(e){storageOk=false}
+  return {settings:{},entries:sampleEntries(),seeded:true};
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state));storageOk=true}
+  catch(e){storageOk=false}
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+
+function sampleEntries(){
+  const s=(o)=>Object.assign({id:uid(),example:true,created:new Date().toISOString(),discussed:false,discussedAt:"",questions:"",ok:true,okAt:"2026-10-02T17:00:00"},o);
+  return [
+    s({date:"2026-10-02",start:"14:00",dur:90,type:"Teoriatunti",cls:"B",topic:"Vireystila ja ajoterveys",level:3,teacher:"Esimerkki Opettaja",discussed:true,discussedAt:"2026-10-02T16:00:00",
+      focus:["Tavoitteet ja tunnin rakenne","Vuorovaikutus ja motivointi","Ajankäyttö"],
+      desc:"Pidin tunnin ensimmäisen puoliskon: väsymyksen tunnistaminen ja mikrounet. Ryhmässä 14 oppilasta. Opettaja jatkoi lääkkeistä ja päihteistä.",
+      worked:"Aloituskysymys ”Milloin olet viimeksi ajanut väsyneenä?” sai keskustelun käyntiin heti.",
+      diff:"Käytin liian kauan dioihin. Seuraavalla kerralla annan ryhmille tapausesimerkin ja varaan aikaa purkuun.",
+      learned:"Oppilaiden omat kokemukset kantavat teoriatuntia paremmin kuin tilastot.",
+      questions:"Miten saan hiljaiset oppilaat mukaan keskusteluun isossa ryhmässä?"}),
+    s({date:"2026-09-30",start:"10:00",dur:50,type:"Simulaattoriopetus",cls:"B",topic:"Liukkaan kelin ajonhallinta simulaattorissa",level:2,teacher:"Toinen Opettaja",
+      focus:["Palautteen anto","Itsearvioinnin tukeminen","Opetusmenetelmät"],
+      desc:"Kaksi oppilasta vuorotellen. Opettaja ajoi ensin mallisuorituksen ja pysäytti harjoituksen jokaisen luiston jälkeen. Hoidin simulaattorin skenaarioiden vaihdot.",
+      worked:"Opettaja kysyi aina ensin ”Mitä huomasit?” ennen kuin kertoi oman havaintonsa. Oppilas löysi virheensä itse.",
+      diff:"Olisin näyttänyt tallenteen luistosta heti perään, niin itsearvioinnille olisi ollut tukea.",
+      learned:"Simulaattorissa harjoituksen voi pysäyttää heti virheen jälkeen, ja juuri se pysähdys on oppimisen paikka.",
+      questions:"",discussed:true,discussedAt:"2026-09-30T11:00:00"}),
+    s({date:"2026-09-28",start:"16:00",dur:50,type:"Ajotunti",cls:"AM121",topic:"Mopoauton kaupunkiajo: risteykset ja kaistanvaihdot",level:1,teacher:"Esimerkki Opettaja",
+      focus:["Ohjeiden anto","Ennakointi ja turvallisuus","Reitin ja harjoitusympäristön valinta"],
+      desc:"Oppilaan kuudes ajotunti. Opettaja kertasi edellisen tunnin ja sopi tavoitteeksi sujuvat kaistanvaihdot keskustan monikaistaisilla teillä.",
+      worked:"Ohjeet tulivat hyvissä ajoin ennen risteystä, ja niitä vähennettiin tunnin loppua kohden.",
+      diff:"Olisin pysähtynyt puolivälissä lyhyeen välipalautteeseen.",
+      learned:"Ohjeiden ajoitus vaikuttaa enemmän kuin niiden määrä.",
+      questions:"Mistä tiedät, milloin ohjeita voi alkaa vähentää?",ok:false,okAt:""})
+  ];
+}
+
+let state=load();
+let view="list", currentId=null, editingId=null;
+
+/* ---------- Apufunktiot ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=(v)=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=(n)=>String(n).padStart(2,"0");
+function fiDate(iso){if(!iso)return "";const [y,m,d]=iso.split("-");return d+"/"+m+"/"+y}
+function prevHour(){return pad(new Date().getHours())+":00"}
+function parseDate(t){
+  t=(t||"").trim();if(!t)return "";
+  let m=t.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/)||t.match(/^(\d{2})(\d{2})(\d{4})$/);
+  if(!m)return null;const d=+m[1],mo=+m[2],y=+m[3];const dt=new Date(y,mo-1,d);
+  if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;
+  return y+"-"+pad(mo)+"-"+pad(d);
+}
+function isoOffset(days){const d=new Date();d.setDate(d.getDate()-days);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function dateInput(id,label,iso){return '<div class="field"><label for="'+id+'">'+label+'</label><input type="text" id="'+id+'" data-date inputmode="numeric" autocomplete="off" maxlength="10" placeholder="pp/kk/vvvv" value="'+(iso?fiDate(iso):"")+'"></div>'}
+function timeInput(val){
+  const [hh,mm]=(val||prevHour()).split(":");
+  let mins=[];for(let i=0;i<60;i+=5)mins.push(pad(i));if(mm&&!mins.includes(mm)){mins.push(mm);mins.sort()}
+  let hrs=[];for(let i=0;i<24;i++)hrs.push(pad(i));
+  return '<div class="field"><span class="lbl" id="t-l">Alkoi klo</span><div class="time" role="group" aria-labelledby="t-l">'
+   +'<select id="f-hh" aria-label="Tunnit">'+hrs.map(h=>'<option'+(h===hh?" selected":"")+'>'+h+'</option>').join("")+'</select><b>:</b>'
+   +'<select id="f-mm" aria-label="Minuutit">'+mins.map(m=>'<option'+(m===mm?" selected":"")+'>'+m+'</option>').join("")+'</select></div></div>';
+}
+function teachers(){return [...new Set(sorted().filter(e=>!e.example).map(e=>e.teacher).filter(Boolean))]}
+function todayIso(){const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function hm(min){min=Math.round(min||0);const h=Math.floor(min/60),m=min%60;return h?(m?h+" h "+m+" min":h+" h"):m+" min"}
+function hDec(min){return (Math.round((min||0)/6)/10).toLocaleString("fi-FI")}
+function levelLabel(v){const l=LEVELS.find(x=>x.v===Number(v));return l?l.l:""}
+function ladder(v){let s='<span class="ladder" aria-hidden="true">';for(let i=1;i<=4;i++)s+='<i class="'+(i<=v?"on":"")+'"></i>';return s+"</span>"}
+function sorted(){return state.entries.slice().sort((a,b)=>(b.date+(b.start||"")).localeCompare(a.date+(a.start||"")))}
+function totalMin(){return state.entries.filter(e=>!e.example||onlyExamples()).reduce((s,e)=>s+(Number(e.dur)||0),0)}
+function onlyExamples(){return state.entries.length>0&&state.entries.every(e=>e.example)}
+function hasExamples(){return state.entries.some(e=>e.example)}
+let toastT;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
+
+/* ---------- Navigaatio ---------- */
+function go(v,id){
+  view=v;currentId=id??null;
+  if(v!=="form")editingId=null;
+  document.querySelectorAll(".nav button").forEach(b=>{
+    const on=b.dataset.view===v||(v==="detail"&&b.dataset.view==="list");
+    if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");
+  });
+  $(".nav").hidden=(v==="welcome");
+  render();window.scrollTo(0,0);
+  try{if(v!=="welcome")sessionStorage.setItem(KEY+".view",v)}catch(e){}
+}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.view==="form")editingId=null;go(b.dataset.view)}));
+
+function render(){
+  const m=$("#main");
+  if(view==="form")m.innerHTML=formView();
+  else if(view==="detail")m.innerHTML=detailView();
+  else if(view==="summary")m.innerHTML=summaryView();
+  else if(view==="settings")m.innerHTML=settingsView();
+  else if(view==="welcome")m.innerHTML=welcomeView();
+  else m.innerHTML=listView();
+  bind();
+}
+
+/* ---------- Näkymä: aloitussivu ---------- */
+function welcomeView(){
+  const first=!state.onboarded;
+  return '<section class="welcome">'
+  +'<div><div class="eyebrow">'+(first?"Ensimmäinen käyttökerta":"Aloitusohje")+'</div><h2>Tervetuloa havaintopäiväkirjaan</h2></div>'
+  +'<p class="lead">Tällä sovelluksella kirjaat työssäoppimisjakson aikana seuraamasi ajo-opetuksen: mitä tunnilla tapahtui, mikä toimi ja mitä opit itse.</p>'
+  +'<div class="notice" role="note"><h3>Merkinnät tallentuvat vain tähän laitteeseen</h3>'
+  +'<p>Tietoturvasyistä sovellus ei lähetä merkintöjäsi mihinkään palvelimelle. Ne ovat ainoastaan tämän laitteen selaimen muistissa, eikä kukaan muu näe niitä.</p>'
+  +'<p>Jos tyhjennät selaimen tiedot tai poistat sovelluksen, merkinnät katoavat. Ota siksi varmuuskopio säännöllisesti.</p></div>'
+  +'<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 style="font-size:1.15rem">Kun vaihdat laitetta</h3>'
+  +'<ol class="steps"><li>Vanhassa laitteessa: <b>Tiedot → Lataa varmuuskopio</b>.</li>'
+  +'<li>Siirrä tiedosto uuteen laitteeseen, esimerkiksi sähköpostilla tai pilvikansion kautta.</li>'
+  +'<li>Uudessa laitteessa: avaa sovellus ja valitse <b>Tiedot → Palauta tiedostosta</b>.</li></ol></div>'
+  +'<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3 style="font-size:1.15rem">Näin käytät päiväkirjaa</h3>'
+  +'<ol class="steps"><li>Täytä <b>Tiedot</b>-välilehdelle nimesi, työssäoppimispaikka ja jakson päivämäärät.</li>'
+  +'<li>Tee merkintä jokaisesta seuraamastasi opetustilanteesta heti tunnin jälkeen: <b>Uusi</b>.</li>'
+  +'<li>Keskustele tunnista seuraamasi opettajan kanssa ja vahvista keskustelu merkintään.</li>'
+  +'<li>Tarkista merkintä ja kuittaa se oikeaksi <b>OK</b>-painikkeella.</li>'
+  +'<li>Seuraa etenemistäsi <b>Yhteenveto</b>-välilehdellä.</li>'
+  +'<li>Jakson lopussa palauta päiväkirja opettajallesi: <b>Tiedot → Tallenna PDF</b>.</li></ol>'
+  +'<p class="note" style="margin:0">Älä kirjaa oppilaiden nimiä tai muita tunnistetietoja.</p></div>'
+  +'<div class="btns end"><button class="btn primary" type="button" data-act="welcome-done">'+(first?"Aloita käyttö":"Takaisin")+'</button></div>'
+  +'</section>';
+}
+
+/* ---------- Näkymä: merkinnät ---------- */
+function storageWarn(){return storageOk?"":'<div class="banner"><p><b>Tallennus ei ole käytössä tässä selaimessa.</b> Merkinnät katoavat, kun suljet sivun. Avaa sovellus tavallisessa (ei yksityisessä) selainikkunassa.</p></div>'}
+function exampleBanner(){return hasExamples()?'<div class="banner"><p><b>Näet esimerkkimerkintöjä.</b> Ne poistuvat automaattisesti, kun tallennat ensimmäisen oman merkintäsi.</p><button class="btn small" data-act="clear-examples" type="button">Poista esimerkit nyt</button></div>':""}
+
+function listView(){
+  const es=sorted(), st=state.settings, tgt=Number(st.target)||0, tot=totalMin();
+  const disc=state.entries.filter(e=>e.discussed).length;
+  let h=storageWarn()+exampleBanner();
+  h+='<section class="stats" aria-label="Tilanne">'
+    +'<div class="stat"><b>'+hDec(tot)+'</b><span>tuntia kirjattu</span></div>'
+    +'<div class="stat"><b>'+state.entries.length+'</b><span>merkintää</span></div>'
+    +'<div class="stat"><b>'+disc+'</b><span>jälkikeskustelua käyty</span></div></section>';
+  if(tgt>0){const p=Math.min(100,Math.round(tot/60/tgt*100));
+    h+='<div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:6px"><div class="sec-h"><span class="lbl">Tavoite '+tgt+' h</span><span class="num muted">'+p+' %</span></div><div class="meter" role="img" aria-label="'+p+' prosenttia tavoitteesta"><i style="width:'+p+'%"></i></div></div>'}
+  if(!es.length){
+    return h+'<div class="card empty"><h2>Ei vielä merkintöjä</h2><p class="muted">Kirjaa jokainen seuraamasi tai pitämäsi opetustilanne heti tunnin jälkeen, kun havainnot ovat vielä tuoreita.</p><button class="btn primary" type="button" data-act="new">Lisää ensimmäinen merkintä</button></div>';
+  }
+  h+='<div class="sec-h"><h2>Merkinnät</h2><span class="eyebrow">Uusin ensin</span></div><div class="list">';
+  for(const e of es){
+    const [y,mo,d]=(e.date||"").split("-");
+    h+='<button type="button" class="entry" data-open="'+e.id+'">'
+      +'<div class="date"><b>'+(d&&mo?d+"/"+mo:"–")+'</b><span>'+(y||"")+'</span></div>'
+      +'<div style="min-width:0"><h3>'+esc(e.topic||e.type)+'</h3><div class="meta">'
+      +'<span>'+esc(e.type)+(e.cls?" · "+esc(e.cls):"")+'</span><span>·</span><span class="num">'+hm(e.dur)+'</span>'+(e.teacher?'<span>·</span><span>'+esc(e.teacher)+'</span>':"")
+      +'</div><div class="meta" style="margin-top:6px">'
+      +'<span class="pill">'+ladder(e.level)+esc(levelLabel(e.level))+'</span>'
+      +(e.ok?'':'<span class="pill warn">Tarkistamatta</span>')+(e.discussed?'<span class="pill ok">✓ Keskusteltu</span>':'<span class="pill">Keskustelu kesken</span>')
+      +(e.example?'<span class="pill ex">Esimerkki</span>':"")
+      +'</div></div></button>';
+  }
+  return h+"</div>";
+}
+
+/* ---------- Näkymä: lomake ---------- */
+function formView(){
+  const e=editingId?state.entries.find(x=>x.id===editingId):null;
+  const v=e||{date:todayIso(),start:prevHour(),dur:50,type:"Ajotunti",cls:"B",level:1,focus:[],teacher:teachers()[0]||"",discussed:false};
+  const opt=(arr,sel)=>arr.map(a=>'<option'+(a===sel?" selected":"")+'>'+esc(a)+'</option>').join("");
+  const ta=(id,lbl,hint,val)=>'<div class="field"><label for="'+id+'">'+lbl+'</label><div class="hint">'+hint+'</div><textarea id="'+id+'">'+esc(val)+'</textarea></div>';
+  return '<div class="sec-h"><h2>'+(e?"Muokkaa merkintää":"Uusi merkintä")+'</h2></div>'
+  +'<form id="entryForm" class="card" novalidate>'
+  +'<fieldset><legend>Opetustilanne</legend>'
+  +'<div class="row3">'+dateInput("f-date","Päivämäärä",v.date)+timeInput(v.start)
+  +'<div class="field"><label for="f-dur">Kesto, min</label><input type="number" inputmode="numeric" id="f-dur" min="5" max="600" step="5" required value="'+esc(v.dur)+'"></div></div>'
+  +'<div class="btns" style="margin-top:-4px"><button type="button" class="btn small" data-day="0">Tänään</button><button type="button" class="btn small" data-day="1">Eilen</button></div>'
+  +'<div class="row"><div class="field"><label for="f-type">Tilanne</label><select id="f-type">'+opt(TYPES,v.type)+'</select></div>'
+  +'<div class="field"><label for="f-cls">Ajokorttiluokka</label><select id="f-cls">'+opt(CLASSES,v.cls)+'</select></div></div>'
+  +'<div class="field"><label for="f-teacher">Seurattava opettaja</label><input type="text" id="f-teacher" list="teacherList" autocomplete="off" maxlength="80" placeholder="Opettajan nimi" value="'+esc(v.teacher)+'"><datalist id="teacherList">'+teachers().map(t=>'<option value="'+esc(t)+'">').join("")+'</datalist></div>'
+  +'<div class="field"><label for="f-topic">Tunnin aihe</label><input type="text" id="f-topic" maxlength="120" placeholder="esim. Kaupunkiajo: risteykset ja kaistanvaihdot" value="'+esc(v.topic)+'"></div>'
+  +'<div class="field"><span class="lbl" id="lvl-l">Oma roolini</span><div class="seg" role="radiogroup" aria-labelledby="lvl-l">'
+  +LEVELS.map(l=>'<label class="chip"><input type="radio" name="level" value="'+l.v+'"'+(Number(v.level)===l.v?" checked":"")+'><span>'+l.l+'</span></label>').join("")+'</div></div>'
+  +'</fieldset>'
+  +'<fieldset><legend>Havaintojen painopiste</legend><div class="hint">Valitse 1–3 asiaa, joihin kiinnitit erityisesti huomiota.</div><div class="chips">'
+  +FOCUS.map((f,i)=>'<label class="chip"><input type="checkbox" name="focus" value="'+esc(f)+'"'+((v.focus||[]).includes(f)?" checked":"")+'><span>'+esc(f)+'</span></label>').join("")+'</div></fieldset>'
+  +'<fieldset><legend>Havainnot ja pohdinta</legend>'
+  +ta("f-desc","Mitä tapahtui?","Kuvaa tilanne lyhyesti ja tosiasioiden tasolla: oppilaan lähtötaso, tunnin tavoite, eteneminen.",v.desc)
+  +ta("f-worked","Mikä toimi?","Mitä opettaja teki, mikä edisti oppilaan oppimista? Miksi se toimi?",v.worked)
+  +ta("f-diff","Mitä tekisin toisin?","Mitä olisit itse tehnyt toisin, ja millä perusteella?",v.diff)
+  +ta("f-learned","Mitä opin?","Mitä otat mukaan omaan opetukseesi?",v.learned)
+  +ta("f-q","Kysymykset opettajalle","Asiat, jotka haluat käydä läpi jälkikeskustelussa seuraamasi opettajan kanssa.",v.questions)
+  +'</fieldset>'
+  +'<fieldset><legend>Jälkikeskustelu</legend>'
+  +'<label class="check"><input type="checkbox" id="f-disc"'+(v.discussed?" checked":"")+'><span>Olen keskustellut tunnin tapahtumista seuraamani opettajan kanssa tunnin jälkeen.</span></label>'
+  +'<div class="hint">Jos keskustelu käydään myöhemmin, voit merkitä sen tehdyksi merkinnän sivulla.</div></fieldset>'
+  +'<p class="note" id="formErr" role="alert" hidden></p>'
+  +'<div class="btns end"><button type="button" class="btn" data-act="cancel">Peruuta</button><button type="submit" class="btn primary">Tallenna merkintä</button></div>'
+  +'</form>';
+}
+
+function readForm(){
+  const g=(id)=>($("#"+id)?.value||"").trim();
+  return {date:parseDate(g("f-date")),start:g("f-hh")+":"+g("f-mm"),dur:Number(g("f-dur")),type:g("f-type"),cls:g("f-cls"),topic:g("f-topic"),
+    level:Number((document.querySelector('input[name=level]:checked')||{}).value||1),
+    focus:[...document.querySelectorAll('input[name=focus]:checked')].map(x=>x.value),
+    teacher:g("f-teacher"),desc:g("f-desc"),worked:g("f-worked"),diff:g("f-diff"),learned:g("f-learned"),questions:g("f-q"),discussed:!!$("#f-disc")?.checked};
+}
+
+/* ---------- Näkymä: yksittäinen merkintä ---------- */
+function detailView(){
+  const e=state.entries.find(x=>x.id===currentId);
+  if(!e)return '<div class="card empty"><h2>Merkintää ei löytynyt</h2><button class="btn" data-act="back" type="button">Takaisin</button></div>';
+  const blk=(t,v)=>v?'<div class="block"><h3>'+t+'</h3><p>'+esc(v)+'</p></div>':"";
+  return '<div class="btns"><button class="btn small" type="button" data-act="back">← Merkinnät</button></div>'
+  +'<article class="card detail" style="display:flex;flex-direction:column;gap:16px">'
+  +(e.ok?'<div><span class="pill ok">✓ Kuitattu oikeaksi '+esc(fiDate((e.okAt||"").slice(0,10)))+'</span></div>':'<div class="banner"><p>Tarkista merkintä. Jos tiedot ovat oikein, kuittaa se <b>OK</b>-painikkeella.</p></div>')
+  +'<div><div class="eyebrow">'+esc(e.type)+(e.example?' · Esimerkki':'')+'</div><h2 style="font-size:1.5rem;margin-top:2px">'+esc(e.topic||e.type)+'</h2></div>'
+  +'<dl><dt>Päivä</dt><dd class="num">'+fiDate(e.date)+(e.start?" klo "+esc(e.start):"")+'</dd>'
+  +'<dt>Kesto</dt><dd class="num">'+hm(e.dur)+'</dd>'+(e.teacher?'<dt>Opettaja</dt><dd>'+esc(e.teacher)+'</dd>':"")+'<dt>Luokka</dt><dd>'+esc(e.cls)+'</dd>'
+  +'<dt>Rooli</dt><dd>'+ladder(e.level)+' '+esc(levelLabel(e.level))+'</dd>'
+  +(e.focus&&e.focus.length?'<dt>Painopiste</dt><dd>'+e.focus.map(esc).join(", ")+'</dd>':"")+'</dl>'
+  +blk("Mitä tapahtui?",e.desc)+blk("Mikä toimi?",e.worked)+blk("Mitä tekisin toisin?",e.diff)+blk("Mitä opin?",e.learned)+blk("Kysymykset opettajalle",e.questions)
+  +'<section class="sign" aria-label="Jälkikeskustelu"><div class="sec-h"><h3 style="font-family:var(--font-display);font-size:1.1rem">Jälkikeskustelu</h3>'
+  +(e.discussed?'<span class="pill ok">✓ '+esc(fiDate((e.discussedAt||"").slice(0,10)))+'</span>':'<span class="pill">Kesken</span>')+'</div>'
+  +'<p style="margin:0">'+(e.discussed?'Opiskelija on vahvistanut keskustelleensa tunnin tapahtumista seuratun opettajan'+(e.teacher?' ('+esc(e.teacher)+')':'')+' kanssa.':'Keskustelu seuratun opettajan kanssa on vielä käymättä.')+'</p>'
+  +'<div class="btns"><button class="btn small'+(e.discussed?'':' primary')+'" type="button" data-act="toggle-disc">'+(e.discussed?'Peru vahvistus':'Vahvistan: keskusteltu opettajan kanssa')+'</button></div></section>'
+  +'<div class="btns" id="delZone"><button class="btn" type="button" data-act="edit">Muokkaa</button><button class="btn danger" type="button" data-act="ask-del">Poista</button><button class="btn primary push" type="button" data-act="ok" style="min-width:5.5rem">OK</button></div>'
+  +'</article>';
+}
+
+/* ---------- Näkymä: yhteenveto ---------- */
+function summaryView(){
+  const es=state.entries; if(!es.length)return '<div class="card empty"><h2>Yhteenveto syntyy merkinnöistä</h2><p class="muted">Kun olet kirjannut ensimmäiset opetustilanteet, näet tässä tunnit, painopisteet ja oman roolisi kehityksen.</p></div>';
+  const tot=es.reduce((s,e)=>s+(Number(e.dur)||0),0);
+  const byType={};es.forEach(e=>byType[e.type]=(byType[e.type]||0)+(Number(e.dur)||0));
+  const maxT=Math.max(...Object.values(byType));
+  const fc={};FOCUS.forEach(f=>fc[f]=0);es.forEach(e=>(e.focus||[]).forEach(f=>fc[f]=(fc[f]||0)+1));
+  const zero=FOCUS.filter(f=>!fc[f]);
+  const lv={1:0,2:0,3:0,4:0};es.forEach(e=>lv[e.level]=(lv[e.level]||0)+(Number(e.dur)||0));
+  const chrono=es.slice().sort((a,b)=>(a.date+(a.start||"")).localeCompare(b.date+(b.start||"")));
+  let h=exampleBanner()+'<div class="sec-h"><h2>Yhteenveto</h2><span class="num muted">'+hDec(tot)+' h · '+es.length+' merkintää</span></div>';
+  h+='<section class="card" style="display:flex;flex-direction:column;gap:12px"><div class="eyebrow">Tunnit opetustilanteittain</div><div class="bars">';
+  Object.entries(byType).sort((a,b)=>b[1]-a[1]).forEach(([t,m])=>{h+='<div class="bar"><span>'+esc(t)+'</span><span class="num muted">'+hm(m)+'</span><div class="meter"><i style="width:'+Math.round(m/maxT*100)+'%"></i></div></div>'});
+  h+='</div></section>';
+  h+='<section class="card" style="display:flex;flex-direction:column;gap:12px"><div class="eyebrow">Oma rooli – tunnit</div><div class="bars">';
+  LEVELS.forEach(l=>{const m=lv[l.v]||0;h+='<div class="bar"><span>'+ladder(l.v)+' '+l.l+'</span><span class="num muted">'+hm(m)+'</span><div class="meter"><i style="width:'+(tot?Math.round(m/tot*100):0)+'%"></i></div></div>'});
+  h+='</div><div class="eyebrow" style="margin-top:4px">Rooli merkinnöittäin aikajärjestyksessä</div><div class="ladder-row" role="img" aria-label="Oman roolin kehitys merkinnöittäin">';
+  chrono.forEach(e=>{h+='<i style="height:'+(Number(e.level)||1)*25+'%" title="'+esc(fiDate(e.date)+": "+levelLabel(e.level))+'"></i>'});
+  h+='</div><p class="note" style="margin:0">Pylväs nousee, kun siirryt seuraamisesta itse opettamiseen.</p></section>';
+  const byT={};es.forEach(e=>{const t=e.teacher||"Ei merkitty";byT[t]=(byT[t]||0)+(Number(e.dur)||0)});
+  const maxTe=Math.max(...Object.values(byT));
+  h+='<section class="card" style="display:flex;flex-direction:column;gap:12px"><div class="eyebrow">Seuratut opettajat</div><div class="bars">';
+  Object.entries(byT).sort((a,b)=>b[1]-a[1]).forEach(([t,m])=>{h+='<div class="bar"><span>'+esc(t)+'</span><span class="num muted">'+hm(m)+'</span><div class="meter"><i style="width:'+Math.round(m/maxTe*100)+'%"></i></div></div>'});
+  h+='</div><p class="note" style="margin:0">Jälkikeskustelu käyty '+es.filter(e=>e.discussed).length+' / '+es.length+' merkinnässä.</p></section>';
+  h+='<section class="card" style="display:flex;flex-direction:column;gap:10px"><div class="eyebrow">Havaintojen painopisteet</div><div class="focus-grid">';
+  FOCUS.slice().sort((a,b)=>fc[b]-fc[a]).forEach(f=>{h+='<span class="pill'+(fc[f]?"":" zero")+'">'+esc(f)+' <b>'+fc[f]+'</b></span>'});
+  h+='</div>'+(zero.length?'<p class="note" style="margin:0"><b>Vielä havainnoimatta:</b> '+zero.map(esc).join(", ")+'. Valitse jokin näistä seuraavan tunnin painopisteeksi.</p>':'<p class="note" style="margin:0">Olet havainnoinut kaikkia osa-alueita.</p>')+'</section>';
+  return h;
+}
+
+/* ---------- Näkymä: tiedot ja vienti ---------- */
+function settingsView(){
+  const s=state.settings;const f=(id,l,v,t="text",ph="")=>'<div class="field"><label for="'+id+'">'+l+'</label><input type="'+t+'" id="'+id+'" value="'+esc(v)+'" placeholder="'+esc(ph)+'"></div>';
+  return storageWarn()+'<div class="sec-h"><h2>Tiedot</h2></div>'
+  +'<button type="button" class="linkrow" data-act="show-welcome"><span>Aloitusohje ja tietoturva<span class="muted">Miten merkinnät tallentuvat ja mitä tehdä, kun vaihdat laitetta</span></span><span aria-hidden="true">→</span></button>'
+  +'<form id="setForm" class="card"><fieldset><legend>Jakso</legend>'
+  +'<div class="row">'+f("st-name","Opiskelijan nimi",s.name)+f("st-group","Ryhmä",s.group,"text","esim. LO26")+'</div>'
+  +f("st-place","Työssäoppimispaikka",s.place,"text","Autokoulun nimi ja paikkakunta")
+  +f("st-sup","Työpaikkaohjaaja",s.supervisor)
+  +'<div class="row3">'+dateInput("st-from","Jakso alkaa",s.from)+dateInput("st-to","Päättyy",s.to)+f("st-target","Tavoite, h",s.target,"number")+'</div>'
+  +'</fieldset><div class="btns end"><button class="btn primary" type="submit">Tallenna tiedot</button></div></form>'
+  +'<section class="card" style="display:flex;flex-direction:column;gap:12px"><h2 style="font-size:1.15rem">Palauta päiväkirja</h2>'
+  +'<p class="note" style="margin:0">Vie koko päiväkirja opettajalle palautettavaksi. PDF:n saat tulostusikkunan kautta valitsemalla tulostimeksi ”Tallenna PDF-muodossa”.</p>'
+  +'<div class="btns">'
+  +(EMBEDDED?'':'<button class="btn primary" type="button" data-act="print">Tallenna PDF</button><button class="btn" type="button" data-act="dl-csv">Lataa CSV (Excel)</button>')
+  +'<button class="btn" type="button" data-act="copy-text">Kopioi tekstinä</button></div>'
+  +(EMBEDDED?'<p class="note" style="margin:0">PDF-tallennus ja tiedostojen lataus toimivat puhelimeen asennetussa sovelluksessa. Tässä esikatselussa voit kopioida päiväkirjan tekstinä.</p>':'')
+  +'<textarea class="out" id="out" readonly hidden aria-label="Kopioitava teksti"></textarea></section>'
+  +'<section class="card" style="display:flex;flex-direction:column;gap:12px"><h2 style="font-size:1.15rem">Varmuuskopio</h2>'
+  +'<p class="note" style="margin:0">Merkinnät ovat vain tässä puhelimessa. Ota varmuuskopio säännöllisesti, ja varsinkin ennen kuin vaihdat puhelinta tai tyhjennät selaimen tiedot.</p>'
+  +'<div class="btns">'+(EMBEDDED?'':'<button class="btn" type="button" data-act="dl-json">Lataa varmuuskopio</button>')
+  +'<button class="btn" type="button" data-act="copy-json">Kopioi varmuuskopio</button>'
+  +'<label class="btn" for="imp">Palauta tiedostosta</label><input type="file" id="imp" accept=".json,application/json" hidden></div>'
+  +'<details><summary class="note" style="cursor:pointer">Palauta liittämällä teksti</summary><div style="display:flex;flex-direction:column;gap:8px;margin-top:8px"><textarea class="out" id="impText" placeholder="Liitä varmuuskopion teksti tähän"></textarea><div class="btns"><button class="btn small" type="button" data-act="imp-text">Palauta</button></div></div></details>'
+  +'</section>'
+  +'<section class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:1.15rem">Tietosuoja</h2>'
+  +'<p class="note" style="margin:0">Sovellus ei lähetä tietoja minnekään. Älä kirjaa oppilaiden nimiä tai muita tunnistetietoja: puhu oppilaasta esimerkiksi tunnin ja vaiheen perusteella (”6. ajotunti, B-luokka”).</p>'
+  +'<div class="btns" id="wipeZone"><button class="btn danger" type="button" data-act="ask-wipe">Poista kaikki tiedot</button></div></section>';
+}
+
+/* ---------- Vienti ---------- */
+function header(){const s=state.settings;return {name:s.name||"",group:s.group||"",place:s.place||"",sup:s.supervisor||"",period:(s.from?fiDate(s.from):"")+(s.to?" – "+fiDate(s.to):"")}}
+function reportText(){
+  const h=header(),es=sorted().reverse(),tot=es.reduce((s,e)=>s+(Number(e.dur)||0),0);
+  const L=["AJO-OPETUKSEN HAVAINTOPÄIVÄKIRJA","",
+    "Opiskelija: "+h.name+(h.group?" ("+h.group+")":""),"Työssäoppimispaikka: "+h.place,"Työpaikkaohjaaja: "+h.sup,"Jakso: "+h.period,
+    "Kirjattu yhteensä: "+hm(tot)+", "+es.length+" merkintää, jälkikeskustelu käyty "+es.filter(e=>e.discussed).length,""];
+  es.forEach((e,i)=>{
+    L.push("— "+(i+1)+". "+fiDate(e.date)+(e.start?" klo "+e.start:"")+" | "+e.type+" | "+e.cls+" | "+hm(e.dur));
+    if(e.topic)L.push("Aihe: "+e.topic);
+    if(e.teacher)L.push("Seurattu opettaja: "+e.teacher);
+    L.push("Oma rooli: "+levelLabel(e.level));
+    if(e.focus&&e.focus.length)L.push("Painopiste: "+e.focus.join(", "));
+    [["Mitä tapahtui",e.desc],["Mikä toimi",e.worked],["Mitä tekisin toisin",e.diff],["Mitä opin",e.learned],["Kysymykset opettajalle",e.questions]].forEach(([k,v])=>{if(v)L.push(k+": "+v)});
+    L.push(e.ok?"Kuitattu oikeaksi "+fiDate((e.okAt||"").slice(0,10)):"Ei kuitattu oikeaksi");
+    L.push(e.discussed?"Jälkikeskustelu käyty opettajan kanssa ("+fiDate((e.discussedAt||"").slice(0,10))+")":"Jälkikeskustelu käymättä");
+    L.push("");
+  });
+  return L.join("\n");
+}
+function csv(){
+  const q=(v)=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const head=["Päivämäärä","Alkoi","Kesto (min)","Opetustilanne","Luokka","Seurattu opettaja","Aihe","Oma rooli","Painopiste","Mitä tapahtui","Mikä toimi","Mitä tekisin toisin","Mitä opin","Kysymykset opettajalle","Jälkikeskustelu käyty","Vahvistettu","Kuitattu oikeaksi"];
+  const rows=sorted().reverse().map(e=>[fiDate(e.date),e.start,e.dur,e.type,e.cls,e.teacher,e.topic,levelLabel(e.level),(e.focus||[]).join(", "),e.desc,e.worked,e.diff,e.learned,e.questions,e.discussed?"kyllä":"ei",fiDate((e.discussedAt||"").slice(0,10)),e.ok?fiDate((e.okAt||"").slice(0,10)):"ei"]);
+  return "﻿"+[head,...rows].map(r=>r.map(q).join(";")).join("\r\n");
+}
+function fileName(ext){const n=(state.settings.name||"havaintopaivakirja").toLowerCase().replace(/[^a-z0-9åäö]+/g,"-").replace(/^-|-$/g,"");return n+"-"+todayIso()+"."+ext}
+function download(text,name,type){
+  const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function copyOut(text,msg){
+  const out=$("#out");
+  const show=()=>{if(out){out.hidden=false;out.value=text;out.focus();out.select()}toast("Valitse teksti ja kopioi se")};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>toast(msg),show)}else show();
+}
+function printReport(){
+  const h=header(),es=sorted().reverse(),tot=es.reduce((s,e)=>s+(Number(e.dur)||0),0);
+  const p=(k,v)=>v?'<p><b>'+k+':</b> '+esc(v)+'</p>':"";
+  let x='<h1>Ajo-opetuksen havaintopäiväkirja</h1><table><tr><th>Opiskelija</th><td>'+esc(h.name)+(h.group?" ("+esc(h.group)+")":"")+'</td></tr><tr><th>Työssäoppimispaikka</th><td>'+esc(h.place)+'</td></tr><tr><th>Työpaikkaohjaaja</th><td>'+esc(h.sup)+'</td></tr><tr><th>Jakso</th><td>'+esc(h.period)+'</td></tr><tr><th>Yhteensä</th><td>'+hm(tot)+', '+es.length+' merkintää, jälkikeskustelu käyty '+es.filter(e=>e.discussed).length+'</td></tr></table>';
+  es.forEach((e,i)=>{x+='<div class="pe"><h2>'+(i+1)+'. '+fiDate(e.date)+' – '+esc(e.topic||e.type)+'</h2><p>'+esc(e.type)+' · '+esc(e.cls)+' · '+hm(e.dur)+(e.teacher?' · Opettaja: '+esc(e.teacher):'')+' · Oma rooli: '+esc(levelLabel(e.level))+'</p>'
+    +p("Painopiste",(e.focus||[]).join(", "))+p("Mitä tapahtui",e.desc)+p("Mikä toimi",e.worked)+p("Mitä tekisin toisin",e.diff)+p("Mitä opin",e.learned)+p("Kysymykset opettajalle",e.questions)
+    +'<p><b>Kuitattu oikeaksi:</b> '+(e.ok?fiDate((e.okAt||"").slice(0,10)):"ei")+'</p>'
+    +'<p><b>Jälkikeskustelu:</b> '+(e.discussed?"käyty opettajan kanssa "+fiDate((e.discussedAt||"").slice(0,10)):"käymättä")+'</p></div>'});
+  $("#print").innerHTML=x;window.print();
+}
+function importData(text){
+  let d;try{d=JSON.parse(text)}catch(e){toast("Tiedosto ei ole kelvollinen varmuuskopio");return}
+  if(!d||!Array.isArray(d.entries)){toast("Tiedostosta ei löytynyt merkintöjä");return}
+  if(hasExamples())state.entries=state.entries.filter(e=>!e.example);
+  const ids=new Set(state.entries.map(e=>e.id));let n=0;
+  d.entries.forEach(e=>{if(e&&e.id&&!ids.has(e.id)){state.entries.push(e);n++}});
+  if(d.settings)Object.keys(d.settings).forEach(k=>{if(!state.settings[k])state.settings[k]=d.settings[k]});
+  save();toast("Palautettu "+n+" merkintää");go("list");
+}
+
+/* ---------- Tapahtumat ---------- */
+function bind(){
+  document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>go("detail",b.dataset.open)));
+  const ef=$("#entryForm");
+  if(ef)ef.addEventListener("submit",ev=>{
+    ev.preventDefault();const d=readForm(),err=$("#formErr");
+    const problems=[];if(d.date===null)problems.push("päivämäärä muodossa pp/kk/vvvv");else if(!d.date)problems.push("päivämäärä");if(!(d.dur>0))problems.push("kesto");
+    if(problems.length){err.hidden=false;err.style.color="var(--danger)";err.textContent="Täytä vielä: "+problems.join(" ja ")+".";return}
+    let msg="Merkintä tallennettu";
+    if(editingId){const e=state.entries.find(x=>x.id===editingId);const was=e.discussed;Object.assign(e,d,{updated:new Date().toISOString()});if(d.discussed&&!was)e.discussedAt=new Date().toISOString();if(!d.discussed)e.discussedAt="";e.ok=false;e.okAt="";currentId=e.id}
+    else{
+      if(hasExamples()){state.entries=state.entries.filter(e=>!e.example);msg="Merkintä tallennettu, esimerkit poistettu"}
+      const e=Object.assign({id:uid(),created:new Date().toISOString(),discussedAt:d.discussed?new Date().toISOString():"",ok:false,okAt:""},d);
+      state.entries.push(e);currentId=e.id;
+    }
+    save();editingId=null;toast(msg);go("detail",currentId);
+  });
+  const sf=$("#setForm");
+  if(sf)sf.addEventListener("submit",ev=>{ev.preventDefault();const g=id=>($("#"+id).value||"").trim();
+    const from=parseDate(g("st-from")),to=parseDate(g("st-to"));
+    if(from===null||to===null){toast("Kirjoita päivämäärä muodossa pp/kk/vvvv");return}
+    state.settings={name:g("st-name"),group:g("st-group"),place:g("st-place"),supervisor:g("st-sup"),from,to,target:g("st-target")};save();toast("Tiedot tallennettu")});
+  document.querySelectorAll("[data-date]").forEach(inp=>{
+    inp.addEventListener("input",ev=>{
+      if(ev.inputType&&ev.inputType.startsWith("delete"))return;
+      let v=inp.value.replace(/[^\d\/.]/g,"").replace(/\./g,"/");
+      if(/^\d{2}$/.test(v)||/^\d{1,2}\/\d{2}$/.test(v))v+="/";
+      inp.value=v.slice(0,10);inp.classList.remove("bad");
+    });
+    inp.addEventListener("blur",()=>{const iso=parseDate(inp.value);if(iso===null)inp.classList.add("bad");else{inp.classList.remove("bad");if(iso)inp.value=fiDate(iso)}});
+  });
+  document.querySelectorAll("[data-day]").forEach(b=>b.addEventListener("click",()=>{const i=$("#f-date");i.value=fiDate(isoOffset(Number(b.dataset.day)));i.classList.remove("bad")}));
+  const imp=$("#imp");
+  if(imp)imp.addEventListener("change",()=>{const f=imp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importData(r.result);r.readAsText(f)});
+  document.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>act(b.dataset.act,b)));
+}
+
+function act(a){
+  const e=state.entries.find(x=>x.id===currentId);
+  switch(a){
+    case "new":editingId=null;go("form");break;
+    case "cancel":editingId?go("detail",editingId):go("list");break;
+    case "back":go("list");break;
+    case "edit":editingId=currentId;go("form");break;
+    case "clear-examples":state.entries=state.entries.filter(x=>!x.example);save();toast("Esimerkit poistettu");render();break;
+    case "ask-del":$("#delZone").innerHTML='<span class="lbl" style="align-self:center">Poistetaanko merkintä pysyvästi?</span><button class="btn danger solid" type="button" data-act="del">Poista</button><button class="btn" type="button" data-act="keep">Peruuta</button>';bindZone("#delZone");break;
+    case "keep":render();break;
+    case "del":state.entries=state.entries.filter(x=>x.id!==currentId);save();toast("Merkintä poistettu");go("list");break;
+    case "ok":e.ok=true;e.okAt=new Date().toISOString();save();toast("Merkintä kuitattu oikeaksi");go("list");break;
+    case "show-welcome":go("welcome");break;
+    case "welcome-done":{const first=!state.onboarded;state.onboarded=true;save();go(first?"list":"settings");break}
+    case "toggle-disc":e.discussed=!e.discussed;e.discussedAt=e.discussed?new Date().toISOString():"";save();toast(e.discussed?"Jälkikeskustelu vahvistettu":"Vahvistus peruttu");render();break;
+    case "print":printReport();break;
+    case "dl-csv":download(csv(),fileName("csv"),"text/csv;charset=utf-8");toast("CSV ladattu");break;
+    case "dl-json":download(JSON.stringify({app:"havaintopaivakirja",version:1,exported:new Date().toISOString(),settings:state.settings,entries:state.entries},null,1),fileName("json"),"application/json");toast("Varmuuskopio ladattu");break;
+    case "copy-text":copyOut(reportText(),"Päiväkirja kopioitu leikepöydälle");break;
+    case "copy-json":copyOut(JSON.stringify({app:"havaintopaivakirja",version:1,settings:state.settings,entries:state.entries}),"Varmuuskopio kopioitu leikepöydälle");break;
+    case "imp-text":importData($("#impText").value);break;
+    case "ask-wipe":$("#wipeZone").innerHTML='<span class="lbl" style="align-self:center">Kaikki merkinnät ja tiedot poistetaan tästä puhelimesta.</span><button class="btn danger solid" type="button" data-act="wipe">Poista kaikki</button><button class="btn" type="button" data-act="keep">Peruuta</button>';bindZone("#wipeZone");break;
+    case "wipe":state={settings:{},entries:[],onboarded:true};save();toast("Kaikki tiedot poistettu");go("list");break;
+  }
+}
+function bindZone(sel){document.querySelectorAll(sel+" [data-act]").forEach(b=>b.addEventListener("click",()=>act(b.dataset.act)))}
+
+let startView="list";try{const v=sessionStorage.getItem(KEY+".view");if(["list","summary","settings"].includes(v))startView=v}catch(e){}
+go(state.onboarded?startView:"welcome");
+})();
+</script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>
+</body>
+</html>

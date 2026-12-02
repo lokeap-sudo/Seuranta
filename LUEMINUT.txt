@@ -67,5 +67,5 @@ Kansiossa on valmis PWA-sovellus. Kun kansio on verkossa, opiskelijat avaavat li
    Päivitys GitHubissa: Add file > Upload files, vedä muuttuneet tiedostot
    (samannimiset korvautuvat) ja paina Commit changes.
 
-   Nosta samalla sw.js-tiedoston versionumeroa (nyt havainnot-v3 -> havainnot-v4). Silloin opiskelijoiden puhelimet hakevat
+   Nosta samalla sw.js-tiedoston versionumeroa (nyt havainnot-v4 -> havainnot-v5). Silloin opiskelijoiden puhelimet hakevat
    uuden version. Merkinnät säilyvät päivityksessä.

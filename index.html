@@ -49,6 +49,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .top-in{max-width:40rem;margin:0 auto;padding:12px 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .top h1{font-size:1.3rem;letter-spacing:.01em}
 .top small{display:block;font-family:var(--font-body);font-size:.8rem;opacity:.85;font-weight:500;letter-spacing:.02em}
+.brand{flex:none;text-align:right;line-height:1.15}
+.brand b{display:block;font-family:var(--font-display);font-size:1.1rem;font-weight:700;letter-spacing:.08em}
+.brand span{display:block;font-size:.72rem;font-weight:500;opacity:.85;letter-spacing:.04em}
+.credit{text-align:center;font-size:.82rem;color:var(--muted);margin:4px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.credit b{font-weight:600;color:var(--ink)}
 .road{height:5px;background:repeating-linear-gradient(90deg,var(--mark) 0 26px,transparent 26px 44px)}
 .wrap{max-width:40rem;margin:0 auto;padding-inline:16px;padding-block:16px 110px;display:flex;flex-direction:column;gap:16px}
 
@@ -186,6 +191,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 <header class="top">
   <div class="top-in">
     <h1>Havaintopäiväkirja<small>Ajo-opetuksen seuranta työssäoppimisjaksolla</small></h1>
+    <div class="brand"><b>LOKE</b><span>ap</span></div>
   </div>
   <div class="road" aria-hidden="true"></div>
 </header>
@@ -505,7 +511,8 @@ function settingsView(){
   +'</section>'
   +'<section class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:1.15rem">Tietosuoja</h2>'
   +'<p class="note" style="margin:0">Sovellus ei lähetä tietoja minnekään. Älä kirjaa oppilaiden nimiä tai muita tunnistetietoja: puhu oppilaasta esimerkiksi tunnin ja vaiheen perusteella (”6. ajotunti, B-luokka”).</p>'
-  +'<div class="btns" id="wipeZone"><button class="btn danger" type="button" data-act="ask-wipe">Poista kaikki tiedot</button></div></section>';
+  +'<div class="btns" id="wipeZone"><button class="btn danger" type="button" data-act="ask-wipe">Poista kaikki tiedot</button></div></section>'
+  +'<p class="credit">Ajo-opetuksen havaintopäiväkirja<br>Tekijä: <b>Ari-Pekka Nieminen</b></p>';
 }
 
 /* ---------- Vienti ---------- */
